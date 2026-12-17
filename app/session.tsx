@@ -28,7 +28,7 @@ export default function Session() {
   const title = params.title || exercises[0]?.title || 'Practice';
   const areas = (params.areas ? params.areas.split(',') : []) as Area[];
 
-  const [phase, setPhase] = useState<Phase>(params.before != null ? 'play' : 'before');
+  const [phase, setPhase] = useState<Phase>(params.before != null || !settings.rateBefore ? 'play' : 'before');
   const [before, setBefore] = useState<number | undefined>(params.before != null ? Number(params.before) : undefined);
   const [after, setAfter] = useState<number | undefined>();
   const [index, setIndex] = useState(0);
@@ -90,11 +90,24 @@ export default function Session() {
   const leave = () => {
     if (phase !== 'play') return router.back();
     const end = () => router.back();
-    if (Platform.OS === 'web') return end();
+    const mins = Math.round(spent / 60);
+    const saveAndEnd = () => {
+      addSession({ title, exerciseIds: exercises.slice(0, step.exerciseIndex + 1).map((e) => e!.id), seconds: Math.round(spent), before, areas: areas.length ? areas : undefined });
+      end();
+    };
+    if (Platform.OS === 'web') return spent >= 60 ? saveAndEnd() : end();
     setPaused(true);
-    Alert.alert('End this session?', 'Your progress in this session will not be saved.', [
+    if (spent < 60) {
+      Alert.alert('End this session?', 'Less than a minute so far, so nothing is saved.', [
+        { text: 'Keep going', style: 'cancel', onPress: () => setPaused(false) },
+        { text: 'End', style: 'destructive', onPress: end },
+      ]);
+      return;
+    }
+    Alert.alert('End early?', `You've practised for ${mins} minute${mins === 1 ? '' : 's'}. Save that to your journal?`, [
       { text: 'Keep going', style: 'cancel', onPress: () => setPaused(false) },
-      { text: 'End', style: 'destructive', onPress: end },
+      { text: 'End without saving', style: 'destructive', onPress: end },
+      { text: 'Save and end', onPress: saveAndEnd },
     ]);
   };
 
@@ -190,10 +203,13 @@ export default function Session() {
         </Text>
         <Text
           accessibilityLiveRegion="polite"
-          style={{ color: p.ink, fontFamily: serif, fontSize: 24, lineHeight: 32, textAlign: 'center', paddingHorizontal: 30, marginTop: 10, minHeight: 100 }}
+          style={{ color: p.ink, fontFamily: serif, fontSize: 24, lineHeight: 32, textAlign: 'center', paddingHorizontal: 30, marginTop: 10, minHeight: 64 }}
         >
-          {step.text}
+          {step.text.split('  ·  ')[0]}
         </Text>
+        {step.text.includes('  ·  ') && (
+          <Text style={{ color: p.faint, fontSize: 14, fontWeight: '600', marginTop: 4 }}>Round {step.text.split('  ·  ')[1]}</Text>
+        )}
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 36, paddingBottom: 24 }}>

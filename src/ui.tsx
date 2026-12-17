@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { useRef, type ReactNode } from 'react';
+import { PanResponder, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { purchasesEnabled } from './purchases';
 import { useStore } from './store';
 import { radius, serif, usePalette } from './theme';
@@ -138,46 +138,83 @@ export function Meta({ children, color }: { children: ReactNode; color?: string 
   );
 }
 
-/** 0–10 tension scale as a row of tappable pebbles. */
+const WORDS = ['At ease', 'Barely', 'Barely', 'Mild', 'Mild', 'Moderate', 'Moderate', 'Tense', 'Tense', 'Very tense', 'Very tense'];
+
+/**
+ * 0–10 tension slider. The whole 56 pt-high track is the touch target:
+ * tap anywhere or drag along it. VoiceOver can swipe up/down to adjust.
+ */
 export function TensionScale({ value, onChange }: { value: number | undefined; onChange: (v: number) => void }) {
   const p = usePalette();
+  const width = useRef(1);
+  const last = useRef<number | undefined>(value);
+  last.current = value;
+  const change = useRef(onChange);
+  change.current = onChange;
+
+  const setFromX = (x: number) => {
+    const v = Math.max(0, Math.min(10, Math.round((x / width.current) * 10)));
+    if (v !== last.current) {
+      tap();
+      last.current = v;
+      change.current(v);
+    }
+  };
+
+  const pan = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: (e) => setFromX(e.nativeEvent.locationX),
+      onPanResponderMove: (e) => setFromX(e.nativeEvent.locationX),
+    }),
+  ).current;
+
+  const pct = value == null ? 0 : value / 10;
   return (
     <View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        {Array.from({ length: 11 }, (_, i) => {
-          const on = value != null && i <= value;
-          const sel = value === i;
-          return (
-            <Pressable
-              key={i}
-              accessibilityRole="button"
-              accessibilityLabel={`Tension ${i} out of 10`}
-              accessibilityState={{ selected: sel }}
-              onPress={() => {
-                tap();
-                onChange(i);
-              }}
-              hitSlop={4}
-              style={{
-                width: 26,
-                height: sel ? 44 : 26 + i * 1.4,
-                borderRadius: 13,
-                justifyContent: 'center',
-                alignItems: 'center',
-                alignSelf: 'flex-end',
-                backgroundColor: on ? p.clay : p.paper,
-                borderWidth: 1,
-                borderColor: on ? 'transparent' : p.line,
-              }}
-            >
-              <Text style={{ fontSize: 11, fontWeight: '700', color: on ? p.onAccent : p.faint }}>{i}</Text>
-            </Pressable>
-          );
-        })}
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', marginBottom: 14 }}>
+        <Text style={{ fontFamily: serif, fontSize: 44, color: value == null ? p.line : p.ink, fontVariant: ['tabular-nums'] }}>{value ?? '–'}</Text>
+        <Text style={{ color: p.soft, fontSize: 17, marginLeft: 10 }}>{value == null ? 'Slide or tap' : WORDS[value]}</Text>
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
-        <Text style={{ color: p.faint, fontSize: 13 }}>At ease</Text>
-        <Text style={{ color: p.faint, fontSize: 13 }}>Very tense</Text>
+      <View
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel="Tension from 0, at ease, to 10, very tense"
+        accessibilityValue={{ min: 0, max: 10, now: value ?? 0 }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(e) => {
+          const cur = value ?? 0;
+          onChange(e.nativeEvent.actionName === 'increment' ? Math.min(10, cur + 1) : Math.max(0, cur - 1));
+        }}
+        onLayout={(e) => (width.current = Math.max(1, e.nativeEvent.layout.width))}
+        style={{ height: 56, justifyContent: 'center' }}
+        {...pan.panHandlers}
+      >
+        <View pointerEvents="none" style={{ height: 10, borderRadius: 5, backgroundColor: p.line, overflow: 'hidden' }}>
+          <View style={{ width: `${pct * 100}%`, height: 10, backgroundColor: p.clay }} />
+        </View>
+        {value != null && (
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: `${pct * 100}%`,
+              marginLeft: -16,
+              width: 32,
+              height: 32,
+              borderRadius: 16,
+              backgroundColor: p.card,
+              borderWidth: 3,
+              borderColor: p.clay,
+            }}
+          />
+        )}
+      </View>
+      <View pointerEvents="none" style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+        <Text style={{ color: p.faint, fontSize: 13 }}>0 · At ease</Text>
+        <Text style={{ color: p.faint, fontSize: 13 }}>Very tense · 10</Text>
       </View>
     </View>
   );

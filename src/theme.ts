@@ -24,11 +24,11 @@ const light: Palette = {
   card: '#FFFDF9',
   ink: '#2E2622',
   soft: '#6D625A',
-  faint: '#A1958B',
+  faint: '#73675D',
   line: '#E4D9CB',
-  clay: '#C46A47',
-  clayDeep: '#9E4F31',
-  sage: '#7E9073',
+  clay: '#AD5433',
+  clayDeep: '#8A4429',
+  sage: '#5F7356',
   dusk: '#4D4466',
   sun: '#D9A441',
   onAccent: '#FFF8F2',
@@ -41,7 +41,7 @@ const dark: Palette = {
   card: '#2A241F',
   ink: '#F2E9DF',
   soft: '#B9ACA0',
-  faint: '#7D7168',
+  faint: '#968A80',
   line: '#3A322B',
   clay: '#E08A66',
   clayDeep: '#C46A47',
@@ -59,5 +59,8 @@ export function usePalette(): Palette {
 export const serif = Platform.select({ ios: 'Georgia', default: 'serif' });
 
 export const toneColor = (p: Palette, tone: 'clay' | 'sage' | 'dusk' | 'sun') => p[tone];
+
+/** Text colour that stays readable (4.5:1+) on a tone-coloured card. */
+export const onTone = (p: Palette, tone: 'clay' | 'sage' | 'dusk' | 'sun') => (tone === 'sun' || p.dark ? '#211A16' : p.onAccent);
 
 export const radius = { sm: 12, md: 20, lg: 28, pill: 999 };

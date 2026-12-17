@@ -70,6 +70,11 @@ export default function Settings() {
         <Row label="Gentle vibration between steps">
           <Switch value={settings.haptics} onValueChange={(v) => updateSettings({ haptics: v })} trackColor={{ true: p.clay, false: p.line }} />
         </Row>
+        <View style={{ height: 1, backgroundColor: p.line, marginVertical: 8 }} />
+        <Row label="Rate tension before starting">
+          <Switch value={settings.rateBefore} onValueChange={(v) => updateSettings({ rateBefore: v })} trackColor={{ true: p.clay, false: p.line }} />
+        </Row>
+        <Body style={{ fontSize: 14, marginTop: 4 }}>You're always asked at the end. Check-ins ask before automatically.</Body>
       </Card>
 
       {purchasesEnabled && (

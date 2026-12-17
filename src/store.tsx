@@ -19,6 +19,7 @@ export type Settings = {
   reminderHour: number;
   reminderMinute: number;
   haptics: boolean;
+  rateBefore: boolean;
   favourites: string[];
 };
 
@@ -28,6 +29,7 @@ const DEFAULTS: Settings = {
   reminderHour: 20,
   reminderMinute: 30,
   haptics: true,
+  rateBefore: false,
   favourites: [],
 };
 

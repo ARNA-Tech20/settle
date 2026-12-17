@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { CATEGORY_LABEL, byId, exerciseSeconds, minutesLabel, type Exercise, type Routine } from './exercises';
-import { radius, serif, toneColor, usePalette } from './theme';
+import { onTone, radius, serif, toneColor, usePalette } from './theme';
 import { tap, useLocked } from './ui';
 
 export const routineSeconds = (r: Routine) => r.exerciseIds.reduce((t, id) => t + (byId(id) ? exerciseSeconds(byId(id)!) : 0), 0);
@@ -23,9 +23,11 @@ function Contours({ seed, color }: { seed: number; color: string }) {
   );
 }
 
-export function RoutineCard({ routine, wide }: { routine: Routine; wide?: boolean }) {
+export function RoutineCard({ routine, wide, soft }: { routine: Routine; wide?: boolean; soft?: boolean }) {
   const p = usePalette();
   const c = toneColor(p, routine.tone);
+  const fg = soft ? p.ink : onTone(p, routine.tone);
+  const fgSub = soft ? p.soft : fg;
   const seed = routine.id.length + routine.exerciseIds.length * 3;
   return (
     <Pressable
@@ -39,7 +41,9 @@ export function RoutineCard({ routine, wide }: { routine: Routine; wide?: boolea
         width: wide ? undefined : 190,
         height: wide ? 150 : 140,
         borderRadius: radius.lg,
-        backgroundColor: c,
+        backgroundColor: soft ? p.card : c,
+        borderWidth: soft ? 1 : 0,
+        borderColor: p.line,
         overflow: 'hidden',
         padding: 18,
         justifyContent: 'flex-end',
@@ -48,12 +52,13 @@ export function RoutineCard({ routine, wide }: { routine: Routine; wide?: boolea
         transform: [{ scale: pressed ? 0.985 : 1 }],
       })}
     >
-      <Contours seed={seed} color={p.dark ? '#000' : '#fff'} />
-      <Text style={{ color: p.onAccent, opacity: 0.85, fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' }}>
+      <Contours seed={seed} color={soft ? c : p.dark ? '#000' : '#fff'} />
+      {soft && <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, backgroundColor: c }} />}
+      <Text style={{ color: fgSub, fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' }}>
         {routine.when} · {minutesLabel(routineSeconds(routine))}
       </Text>
-      <Text style={{ color: p.onAccent, fontFamily: serif, fontSize: wide ? 26 : 21, marginTop: 4 }}>{routine.title}</Text>
-      {wide && <Text numberOfLines={1} style={{ color: p.onAccent, opacity: 0.88, fontSize: 15, marginTop: 4 }}>{routine.blurb}</Text>}
+      <Text style={{ color: fg, fontFamily: serif, fontSize: wide ? 26 : 21, marginTop: 4 }}>{routine.title}</Text>
+      {wide && <Text numberOfLines={1} style={{ color: fgSub, fontSize: 15, marginTop: 4 }}>{routine.blurb}</Text>}
     </Pressable>
   );
 }

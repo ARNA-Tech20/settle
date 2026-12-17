@@ -35,7 +35,7 @@ export function Orb({ cue, seconds, stepKey, progress, paused }: { cue: Cue; sec
 
   const ringR = R - 6;
   const circ = 2 * Math.PI * ringR;
-  const glow = cue === 'exhale' ? p.sage : cue === 'inhale' ? p.clay : cue === 'move' ? p.sun : p.dusk;
+  const glow = cue === 'exhale' ? p.sage : cue === 'move' ? p.sun : cue === 'rest' ? (p.dark ? '#7A6A5C' : '#C9B8A6') : p.clay;
 
   return (
     <View style={{ width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' }}>
@@ -59,8 +59,8 @@ export function Orb({ cue, seconds, stepKey, progress, paused }: { cue: Cue; sec
           <Defs>
             <RadialGradient id="g" cx="42%" cy="38%" r="65%">
               <Stop offset="0" stopColor={p.card} stopOpacity="1" />
-              <Stop offset="0.45" stopColor={glow} stopOpacity="0.55" />
-              <Stop offset="1" stopColor={glow} stopOpacity="0.95" />
+              <Stop offset="0.5" stopColor={glow} stopOpacity="0.45" />
+              <Stop offset="1" stopColor={glow} stopOpacity="0.85" />
             </RadialGradient>
           </Defs>
           <Circle cx={(SIZE - 30) / 2} cy={(SIZE - 30) / 2} r={(SIZE - 30) / 2} fill={glow} opacity={0.18} />

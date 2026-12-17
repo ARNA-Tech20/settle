@@ -35,12 +35,19 @@ export default function Today() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: p.bg }}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: 40 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Settings" hitSlop={12} onPress={() => router.push('/settings')}>
-            <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={p.faint} strokeWidth={1.8} strokeLinecap="round">
-              <Path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-              <Circle cx={16} cy={7} r={2} />
-              <Circle cx={10} cy={17} r={2} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Settings"
+            hitSlop={10}
+            onPress={() => router.push('/settings')}
+            style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingLeft: 8 }}
+          >
+            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={p.soft} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <Circle cx={12} cy={12} r={3.2} />
+              <Path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.9-1.9M17.5 6.5l1.9-1.9" />
+              <Circle cx={12} cy={12} r={6.6} />
             </Svg>
+            <Text style={{ color: p.soft, fontSize: 15, fontWeight: '600', marginLeft: 6 }}>Settings</Text>
           </Pressable>
         </View>
 
@@ -59,7 +66,9 @@ export default function Today() {
           }}
           style={({ pressed }) => ({
             marginTop: 26,
-            backgroundColor: p.ink,
+            backgroundColor: p.dark ? p.card : p.ink,
+            borderWidth: p.dark ? 1.5 : 0,
+            borderColor: p.clay,
             borderRadius: radius.lg,
             padding: 22,
             flexDirection: 'row',
@@ -68,8 +77,8 @@ export default function Today() {
           })}
         >
           <View style={{ flex: 1, paddingRight: 12 }}>
-            <Text style={{ color: p.bg, fontFamily: serif, fontSize: 24, lineHeight: 30 }}>Where do you feel tension?</Text>
-            <Text style={{ color: p.bg, opacity: 0.7, fontSize: 15, marginTop: 6 }}>Tap your body, get a practice.</Text>
+            <Text style={{ color: p.dark ? p.ink : p.bg, fontFamily: serif, fontSize: 24, lineHeight: 30 }}>Where do you feel tense?</Text>
+            <Text style={{ color: p.dark ? p.soft : p.bg, opacity: p.dark ? 1 : 0.8, fontSize: 15, marginTop: 6 }}>Tap your body, get a practice.</Text>
           </View>
           <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: p.clay, alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: p.onAccent }} />
@@ -77,7 +86,7 @@ export default function Today() {
         </Pressable>
 
         <Label style={{ marginTop: 34, marginBottom: 12 }}>Right now</Label>
-        <RoutineCard routine={suggested} wide />
+        <RoutineCard routine={suggested} wide soft />
 
         <Label style={{ marginTop: 34, marginBottom: 12 }}>More routines</Label>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -24 }} contentContainerStyle={{ paddingHorizontal: 24 }}>

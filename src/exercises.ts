@@ -26,7 +26,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   release: 'Release',
   ground: 'Ground',
   energize: 'Wake up',
-  sleep: 'Wind down',
+  sleep: 'Sleep',
 };
 
 export const AREA_LABEL: Record<Area, string> = {
@@ -472,8 +472,8 @@ export const byId = (id: string) => EXERCISES.find((e) => e.id === id);
 export const exerciseSeconds = (e: Exercise) => e.steps.reduce((t, st) => t + st.seconds, 0);
 
 export const minutesLabel = (seconds: number) => {
-  const m = Math.max(1, Math.round(seconds / 60));
-  return `${m} min`;
+  if (seconds < 105) return `${Math.max(30, Math.round(seconds / 10) * 10)} sec`;
+  return `${Math.round(seconds / 60)} min`;
 };
 
 export type Routine = {
