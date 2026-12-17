@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Animated, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import type { Area } from './exercises';
 import { radius, usePalette } from './theme';
+import { useBreath } from './motion';
 import { tap } from './ui';
 
 // ---------- silhouette (viewBox 200 x 430, centre line x = 100) ----------
@@ -122,86 +123,111 @@ function Figure({ side, selected, onToggle }: { side: 'front' | 'back'; selected
   const W = 200;
   const H = 430;
   const scale = 0.92;
+  const breath = useBreath(3200, 1);
+  const glowOpacity = breath.interpolate({ inputRange: [0, 1], outputRange: [0.62, 1] });
   const skinTop = p.dark ? '#3A322B' : '#FFFDF9';
   const skinBottom = p.dark ? '#2A241F' : '#EFE5D8';
 
+  const box = { width: W * scale, height: H * scale };
+  const vb = `0 0 ${W} ${H}`;
+  const glows = spots.flatMap((s) =>
+    selected.includes(s.area) ? s.glow.map((g, i) => <Ellipse key={`${s.area}-${i}`} cx={g.cx} cy={g.cy} rx={g.rx} ry={g.ry} fill="url(#glow)" />) : [],
+  );
+
+  // Three stacked layers: body (still) · glow (breathing) · lines, dots and tap areas (still, on top).
   return (
-    <Svg width={W * scale} height={H * scale} viewBox={`0 0 ${W} ${H}`}>
-      <Defs>
-        <LinearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={skinTop} />
-          <Stop offset="1" stopColor={skinBottom} />
-        </LinearGradient>
-        <LinearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0" stopColor={p.dark ? '#000' : '#B9A58F'} stopOpacity={p.dark ? 0.35 : 0.22} />
-          <Stop offset="0.35" stopColor={p.dark ? '#000' : '#B9A58F'} stopOpacity={0} />
-          <Stop offset="0.7" stopColor={p.dark ? '#000' : '#B9A58F'} stopOpacity={0} />
-          <Stop offset="1" stopColor={p.dark ? '#000' : '#B9A58F'} stopOpacity={p.dark ? 0.35 : 0.22} />
-        </LinearGradient>
-        <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor={p.clay} stopOpacity={0.95} />
-          <Stop offset="0.55" stopColor={p.clay} stopOpacity={0.6} />
-          <Stop offset="1" stopColor={p.clay} stopOpacity={0} />
-        </RadialGradient>
-        <RadialGradient id="floor" cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor={p.dark ? '#000' : '#8C7A68'} stopOpacity={p.dark ? 0.5 : 0.25} />
-          <Stop offset="1" stopColor={p.dark ? '#000' : '#8C7A68'} stopOpacity={0} />
-        </RadialGradient>
-        <ClipPath id="body">
-          <Path d={HEAD} />
-          <Path d={BODY} />
-        </ClipPath>
-      </Defs>
+    <View style={box}>
+      <Svg width={box.width} height={box.height} viewBox={vb} style={{ position: 'absolute' }}>
+        <Defs>
+          <LinearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={skinTop} />
+            <Stop offset="1" stopColor={skinBottom} />
+          </LinearGradient>
+          <LinearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor={p.dark ? '#000' : '#B9A58F'} stopOpacity={p.dark ? 0.35 : 0.22} />
+            <Stop offset="0.35" stopColor={p.dark ? '#000' : '#B9A58F'} stopOpacity={0} />
+            <Stop offset="0.7" stopColor={p.dark ? '#000' : '#B9A58F'} stopOpacity={0} />
+            <Stop offset="1" stopColor={p.dark ? '#000' : '#B9A58F'} stopOpacity={p.dark ? 0.35 : 0.22} />
+          </LinearGradient>
+          <RadialGradient id="floor" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={p.dark ? '#000' : '#8C7A68'} stopOpacity={p.dark ? 0.5 : 0.25} />
+            <Stop offset="1" stopColor={p.dark ? '#000' : '#8C7A68'} stopOpacity={0} />
+          </RadialGradient>
+          <ClipPath id="body-a">
+            <Path d={HEAD} />
+            <Path d={BODY} />
+          </ClipPath>
+        </Defs>
+        <Ellipse cx={100} cy={416} rx={46} ry={7} fill="url(#floor)" />
+        <Path d={HEAD} fill="url(#skin)" />
+        <Path d={BODY} fill="url(#skin)" />
+        <G clipPath="url(#body-a)">
+          <Rect x={0} y={0} width={W} height={H} fill="url(#sheen)" />
+        </G>
+      </Svg>
 
-      {/* floor shadow */}
-      <Ellipse cx={100} cy={416} rx={46} ry={7} fill="url(#floor)" />
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', width: box.width, height: box.height, opacity: glowOpacity }}>
+        <Svg width={box.width} height={box.height} viewBox={vb}>
+          <Defs>
+            <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <Stop offset="0" stopColor={p.clay} stopOpacity={0.95} />
+              <Stop offset="0.55" stopColor={p.clay} stopOpacity={0.6} />
+              <Stop offset="1" stopColor={p.clay} stopOpacity={0} />
+            </RadialGradient>
+            <ClipPath id="body-b">
+              <Path d={HEAD} />
+              <Path d={BODY} />
+            </ClipPath>
+          </Defs>
+          <G clipPath="url(#body-b)">{glows}</G>
+        </Svg>
+      </Animated.View>
 
-      {/* body */}
-      <Path d={HEAD} fill="url(#skin)" />
-      <Path d={BODY} fill="url(#skin)" />
-      <G clipPath="url(#body)">
-        <Rect x={0} y={0} width={W} height={H} fill="url(#sheen)" />
+      <Svg width={box.width} height={box.height} viewBox={vb} style={{ position: 'absolute' }}>
+        <Defs>
+          <ClipPath id="body-c">
+            <Path d={HEAD} />
+            <Path d={BODY} />
+          </ClipPath>
+        </Defs>
+        <G clipPath="url(#body-c)" pointerEvents="none">
+          {lines.map((d, i) => (
+            <Path key={i} d={d} fill="none" stroke={p.faint} strokeOpacity={0.35} strokeWidth={1.1} strokeLinecap="round" />
+          ))}
+        </G>
+        <Path d={HEAD} fill="none" stroke={p.faint} strokeOpacity={0.55} strokeWidth={1.2} pointerEvents="none" />
+        <Path d={BODY} fill="none" stroke={p.faint} strokeOpacity={0.55} strokeWidth={1.2} strokeLinejoin="round" pointerEvents="none" />
+
+        {spots.map((s) => {
+          const on = selected.includes(s.area);
+          return (
+            <G key={`dot-${s.area}`} pointerEvents="none">
+              <Circle cx={s.dot[0]} cy={s.dot[1]} r={on ? 7 : 6} fill={on ? p.card : 'none'} stroke={on ? p.card : p.clay} strokeOpacity={on ? 1 : 0.55} strokeWidth={1.4} />
+              <Circle cx={s.dot[0]} cy={s.dot[1]} r={on ? 3.6 : 2.4} fill={p.clay} fillOpacity={on ? 1 : 0.75} />
+            </G>
+          );
+        })}
+
         {spots.flatMap((s) =>
-          selected.includes(s.area) ? s.glow.map((g, i) => <Ellipse key={`${s.area}-${i}`} cx={g.cx} cy={g.cy} rx={g.rx} ry={g.ry} fill="url(#glow)" />) : [],
+          s.hit.map((h, i) => (
+            <Rect
+              key={`hit-${s.area}-${i}`}
+              x={h.x}
+              y={h.y}
+              width={h.w}
+              height={h.h}
+              fill="#000"
+              fillOpacity={0.001}
+              accessibilityLabel={s.label}
+              onPress={() => {
+                tap();
+                onToggle(s.area);
+              }}
+            />
+          )),
         )}
-        {lines.map((d, i) => (
-          <Path key={i} d={d} fill="none" stroke={p.faint} strokeOpacity={0.35} strokeWidth={1.1} strokeLinecap="round" />
-        ))}
-      </G>
-      <Path d={HEAD} fill="none" stroke={p.faint} strokeOpacity={0.55} strokeWidth={1.2} />
-      <Path d={BODY} fill="none" stroke={p.faint} strokeOpacity={0.55} strokeWidth={1.2} strokeLinejoin="round" />
-
-      {/* hotspots */}
-      {spots.map((s) => {
-        const on = selected.includes(s.area);
-        return (
-          <G key={`dot-${s.area}`} pointerEvents="none">
-            <Circle cx={s.dot[0]} cy={s.dot[1]} r={on ? 7 : 6} fill={on ? p.card : 'none'} stroke={on ? p.card : p.clay} strokeOpacity={on ? 1 : 0.55} strokeWidth={1.4} />
-            <Circle cx={s.dot[0]} cy={s.dot[1]} r={on ? 3.6 : 2.4} fill={p.clay} fillOpacity={on ? 1 : 0.75} />
-          </G>
-        );
-      })}
-
-      {/* invisible tap areas */}
-      {spots.flatMap((s) =>
-        s.hit.map((h, i) => (
-          <Rect
-            key={`hit-${s.area}-${i}`}
-            x={h.x}
-            y={h.y}
-            width={h.w}
-            height={h.h}
-            fill="#000"
-            fillOpacity={0.001}
-            accessibilityLabel={s.label}
-            onPress={() => {
-              tap();
-              onToggle(s.area);
-            }}
-          />
-        )),
-      )}
-    </Svg>
+      </Svg>
+    </View>
   );
 }
 

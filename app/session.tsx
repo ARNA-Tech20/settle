@@ -1,10 +1,11 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Platform, Pressable, Text, View } from 'react-native';
+import { Alert, Animated, Easing, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { byId, type Area, type Step } from '../src/exercises';
+import { CountTo, FadeIn, useReduceMotion } from '../src/motion';
 import { CUE_WORD, Orb } from '../src/Orb';
 import { useStore } from '../src/store';
 import { radius, serif, usePalette } from '../src/theme';
@@ -12,6 +13,50 @@ import { Body, Button, Label, TensionScale, Title, tap } from '../src/ui';
 
 type Flat = Step & { exerciseTitle: string; exerciseIndex: number };
 type Phase = 'before' | 'play' | 'after' | 'done';
+
+/** Calm finish: a sage disc with three soft rings spreading out, like a stone in still water. */
+function Ripple({ color }: { color: string }) {
+  const reduce = useReduceMotion();
+  const rings = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
+  const disc = useRef(new Animated.Value(reduce ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduce) return;
+    Animated.timing(disc, { toValue: 1, duration: 700, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }).start();
+    const loops = rings.map((r, i) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(i * 900),
+          Animated.timing(r, { toValue: 1, duration: 2700, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(r, { toValue: 0, duration: 0, useNativeDriver: true }),
+        ]),
+        { iterations: 3 },
+      ),
+    );
+    loops.forEach((l) => l.start());
+    return () => loops.forEach((l) => l.stop());
+  }, [reduce, rings, disc]);
+  return (
+    <View style={{ width: 200, height: 200, alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
+      {!reduce &&
+        rings.map((r, i) => (
+          <Animated.View
+            key={i}
+            style={{
+              position: 'absolute',
+              width: 110,
+              height: 110,
+              borderRadius: 55,
+              borderWidth: 2,
+              borderColor: color,
+              opacity: r.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.55, 0] }),
+              transform: [{ scale: r.interpolate({ inputRange: [0, 1], outputRange: [1, 1.8] }) }],
+            }}
+          />
+        ))}
+      <Animated.View style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: color, opacity: 0.9, transform: [{ scale: disc }] }} />
+    </View>
+  );
+}
 
 /** Waits until saved settings are loaded, so choices like "rate before" are respected. */
 export default function SessionScreen() {
@@ -177,14 +222,23 @@ function Session() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }}>
         <View style={{ flex: 1, padding: 28, justifyContent: 'center', alignItems: 'center' }}>
-          <View style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: p.sage, opacity: 0.9, marginBottom: 30 }} />
+          <Ripple color={p.sage} />
+          <FadeIn delay={250}>
           <Title size={34} style={{ textAlign: 'center' }}>
             You took {Math.max(1, Math.round(Math.min(spent, total) / 60))} minute{Math.round(Math.min(spent, total) / 60) > 1 ? 's' : ''} for yourself.
           </Title>
+          </FadeIn>
           {diff != null && (
-            <Body style={{ textAlign: 'center', marginTop: 14, fontSize: 18 }}>
-              {diff > 0 ? `Tension went from ${before} to ${after}.` : diff === 0 ? `Tension stayed at ${after}. Some days are like that.` : `Tension went from ${before} to ${after}. Try a different practice next time.`}
-            </Body>
+            <FadeIn delay={450} style={{ alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 22 }}>
+                <Text style={{ fontFamily: serif, fontSize: 44, color: p.clay }}>{before}</Text>
+                <Text style={{ fontSize: 24, color: p.faint, marginHorizontal: 12 }}>→</Text>
+                <CountTo from={before!} to={after!} delay={800} duration={1300} style={{ fontFamily: serif, fontSize: 44, color: p.sage }} />
+              </View>
+              <Body style={{ textAlign: 'center', marginTop: 6, fontSize: 17 }}>
+                {diff > 0 ? `Tension went from ${before} to ${after}.` : diff === 0 ? `Tension stayed at ${after}. Some days are like that.` : `Tension went from ${before} to ${after}. Try a different practice next time.`}
+              </Body>
+            </FadeIn>
           )}
         </View>
         <View style={{ padding: 24 }}>
@@ -217,15 +271,17 @@ function Session() {
         <Text style={{ color: p.clay, fontWeight: '800', letterSpacing: 2, fontSize: 13, marginTop: 18, textTransform: 'uppercase' }}>
           {paused ? 'Paused' : CUE_WORD[step.cue]}
         </Text>
-        <Text
-          accessibilityLiveRegion="polite"
-          style={{ color: p.ink, fontFamily: serif, fontSize: 24, lineHeight: 32, textAlign: 'center', paddingHorizontal: 30, marginTop: 10, minHeight: 64 }}
-        >
-          {step.text.split('  ·  ')[0]}
-        </Text>
-        {step.text.includes('  ·  ') && (
-          <Text style={{ color: p.faint, fontSize: 14, fontWeight: '600', marginTop: 4 }}>Round {step.text.split('  ·  ')[1]}</Text>
-        )}
+        <FadeIn key={index} rise={6} duration={420} style={{ alignItems: 'center' }}>
+          <Text
+            accessibilityLiveRegion="polite"
+            style={{ color: p.ink, fontFamily: serif, fontSize: 24, lineHeight: 32, textAlign: 'center', paddingHorizontal: 30, marginTop: 10, minHeight: 64 }}
+          >
+            {step.text.split('  ·  ')[0]}
+          </Text>
+          {step.text.includes('  ·  ') && (
+            <Text style={{ color: p.faint, fontSize: 14, fontWeight: '600', marginTop: 4 }}>Round {step.text.split('  ·  ')[1]}</Text>
+          )}
+        </FadeIn>
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 36, paddingBottom: 24 }}>

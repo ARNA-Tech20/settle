@@ -110,7 +110,7 @@ async def main():
       ok(f'[{mode}] stop after 1 min saves partial session', len(st['sessions'])==2 and st['sessions'][0]['seconds']>=60, f"{st['sessions'][0].get('title')} {st['sessions'][0].get('seconds')}s")
 
       # 7. Journal reflects data
-      await pg.goto(U+'/progress'); await pg.wait_for_timeout(1200)
+      await pg.goto(U+'/progress'); await pg.wait_for_timeout(2800)
       ok(f'[{mode}] journal shows 2 sessions and before→after', await pg.get_by_text('sessions', exact=True).count() and await pg.get_by_text('7.0').count() and await pg.get_by_text('3.0').count())
 
       # 8. Every route renders

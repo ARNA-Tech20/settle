@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Animated, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { CATEGORY_LABEL, byId, exerciseSeconds, minutesLabel, type Exercise, type Routine } from './exercises';
 import { onTone, radius, serif, toneColor, usePalette } from './theme';
+import { useBreath } from './motion';
 import { tap, useLocked } from './ui';
 
 export const routineSeconds = (r: Routine) => r.exerciseIds.reduce((t, id) => t + (byId(id) ? exerciseSeconds(byId(id)!) : 0), 0);
@@ -14,12 +15,17 @@ function Contours({ seed, color }: { seed: number; color: string }) {
     const a = 18 + ((seed * (i + 3)) % 20);
     return `M-10 ${y} C 50 ${y - a}, 110 ${y + a}, 230 ${y - 6}`;
   });
+  // The lines drift very slowly sideways, like water.
+  const drift = useBreath(12000 + (seed % 5) * 1500);
+  const x = drift.interpolate({ inputRange: [0, 1], outputRange: [-16, 16] });
   return (
-    <Svg width="100%" height="100%" viewBox="0 0 220 170" preserveAspectRatio="none" style={{ position: 'absolute' }}>
-      {lines.map((d, i) => (
-        <Path key={i} d={d} stroke={color} strokeOpacity={0.14} strokeWidth={1.2} fill="none" />
-      ))}
-    </Svg>
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: -24, right: -24, transform: [{ translateX: x }] }}>
+      <Svg width="100%" height="100%" viewBox="0 0 220 170" preserveAspectRatio="none">
+        {lines.map((d, i) => (
+          <Path key={i} d={d} stroke={color} strokeOpacity={0.14} strokeWidth={1.2} fill="none" />
+        ))}
+      </Svg>
+    </Animated.View>
   );
 }
 

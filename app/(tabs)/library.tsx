@@ -5,6 +5,7 @@ import { ExerciseRow } from '../../src/cards';
 import { CATEGORY_LABEL, EXERCISES, type Category } from '../../src/exercises';
 import { useStore } from '../../src/store';
 import { usePalette } from '../../src/theme';
+import { FadeIn } from '../../src/motion';
 import { Chip, Title } from '../../src/ui';
 
 type Filter = 'all' | 'saved' | Category;
@@ -33,8 +34,10 @@ export default function Library() {
         </ScrollView>
 
         <View style={{ marginTop: 10 }}>
-          {list.map((e) => (
-            <ExerciseRow key={e.id} exercise={e} />
+          {list.map((e, i) => (
+            <FadeIn key={`${filter}-${e.id}`} delay={Math.min(i, 8) * 45} rise={8} duration={420}>
+              <ExerciseRow exercise={e} />
+            </FadeIn>
           ))}
           {list.length === 0 && (
             <Text style={{ color: p.soft, fontSize: 16, textAlign: 'center', marginTop: 30 }}>

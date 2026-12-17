@@ -31,4 +31,5 @@ npx tsx tests/datacheck.ts                      # every exercise/routine is vali
 npx expo export --platform web
 python3 tests/serve.py dist &                    # serves on 127.0.0.1:8091
 python3 tests/e2e.py                             # 76 end-to-end checks, light + dark (needs Playwright)
+python3 tests/anim.py                            # 20 animation checks, normal + Reduce Motion
 ```

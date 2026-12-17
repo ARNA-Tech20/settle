@@ -6,6 +6,7 @@ import { RoutineCard } from '../../src/cards';
 import { ROUTINES, routineById } from '../../src/exercises';
 import { streak, useStore } from '../../src/store';
 import { radius, serif, usePalette } from '../../src/theme';
+import { FadeIn } from '../../src/motion';
 import { Label, tap } from '../../src/ui';
 
 function suggestedRoutineId(hour: number) {
@@ -51,13 +52,16 @@ export default function Today() {
           </Pressable>
         </View>
 
+        <FadeIn>
         <Text style={{ fontFamily: serif, fontSize: 36, lineHeight: 42, color: p.ink, marginTop: 10 }}>{greeting(hour)}.</Text>
 
         <Text style={{ color: p.soft, fontSize: 16, marginTop: 6 }}>
           {doneToday ? `Done for today${days > 1 ? ` · ${days}-day streak` : ''}` : days > 1 ? `${days}-day streak — keep it going` : 'A few slow minutes for your body.'}
         </Text>
+        </FadeIn>
 
         {/* Check-in */}
+        <FadeIn delay={90}>
         <Pressable
           accessibilityRole="button"
           onPress={() => {
@@ -84,17 +88,21 @@ export default function Today() {
             <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: p.onAccent }} />
           </View>
         </Pressable>
+        </FadeIn>
 
+        <FadeIn delay={180}>
         <Label style={{ marginTop: 34, marginBottom: 12 }}>Right now</Label>
         <RoutineCard routine={suggested} wide soft />
+        </FadeIn>
 
+        <FadeIn delay={270}>
         <Label style={{ marginTop: 34, marginBottom: 12 }}>More routines</Label>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -24 }} contentContainerStyle={{ paddingHorizontal: 24 }}>
           {ROUTINES.filter((r) => r.id !== suggested.id).map((r) => (
             <RoutineCard key={r.id} routine={r} />
           ))}
         </ScrollView>
-
+        </FadeIn>
       </ScrollView>
     </SafeAreaView>
   );
