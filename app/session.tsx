@@ -1,4 +1,4 @@
-import { useKeepAwake } from 'expo-keep-awake';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, Text, View } from 'react-native';
@@ -13,8 +13,24 @@ import { Body, Button, Label, TensionScale, Title, tap } from '../src/ui';
 type Flat = Step & { exerciseTitle: string; exerciseIndex: number };
 type Phase = 'before' | 'play' | 'after' | 'done';
 
-export default function Session() {
-  useKeepAwake();
+/** Waits until saved settings are loaded, so choices like "rate before" are respected. */
+export default function SessionScreen() {
+  const p = usePalette();
+  const { ready } = useStore();
+  if (!ready) return <View style={{ flex: 1, backgroundColor: p.bg }} />;
+  return <Session />;
+}
+
+function Session() {
+  // Keep the screen on during a session; never let a wake-lock hiccup break the session.
+  useEffect(() => {
+    activateKeepAwakeAsync('settle-session').catch(() => {});
+    return () => {
+      Promise.resolve()
+        .then(() => deactivateKeepAwake('settle-session'))
+        .catch(() => {});
+    };
+  }, []);
   const p = usePalette();
   const { addSession, settings } = useStore();
   const params = useLocalSearchParams<{ ids: string; title?: string; before?: string; areas?: string }>();

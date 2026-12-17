@@ -16,7 +16,11 @@ export default function CheckIn() {
   const [showResults, setShowResults] = useState(false);
 
   const toggle = (a: Area) => setAreas((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]));
-  const picks = suggestFor(areas).filter((e) => !locked(e));
+  const matches = suggestFor(areas);
+  const freeMatches = matches.filter((e) => !locked(e));
+  // If every match for these areas needs Pro, fall back to free calming practices so Begin always works.
+  const picks = freeMatches.length ? freeMatches : suggestFor([]).filter((e) => !locked(e));
+  const lockedMatches = matches.filter((e) => locked(e));
   // A short custom flow: up to three practices, about five minutes.
   const flow: typeof picks = [];
   let secs = 0;
@@ -39,18 +43,22 @@ export default function CheckIn() {
         <ScrollView contentContainerStyle={{ padding: 20 }}>
           <Title>Made for you</Title>
           <Body style={{ marginTop: 6 }}>
-            {areas.length ? `For your ${areas.map((a) => AREA_LABEL[a].toLowerCase()).join(', ')}.` : 'A short calming flow.'} About {Math.max(1, Math.round(secs / 60))} minutes.
+            {areas.length && !freeMatches.length
+              ? `A calming start. The practices made for your ${areas.map((a) => AREA_LABEL[a].toLowerCase()).join(', ')} are in Settle Pro.`
+              : areas.length
+                ? `For your ${areas.map((a) => AREA_LABEL[a].toLowerCase()).join(', ')}.`
+                : 'A short calming flow.'}{' '}
+            About {Math.max(1, Math.round(secs / 60))} minutes.
           </Body>
           <View style={{ marginTop: 18 }}>
             {flow.map((e) => (
               <ExerciseRow key={e.id} exercise={e} />
             ))}
           </View>
-          {picks.length > flow.length && (
+          {picks.length + lockedMatches.length > flow.length && (
             <>
               <Label style={{ marginTop: 16, marginBottom: 10 }}>Also good for this</Label>
-              {picks
-                .filter((e) => !flow.includes(e))
+              {[...picks.filter((e) => !flow.includes(e)), ...lockedMatches]
                 .slice(0, 4)
                 .map((e) => (
                   <ExerciseRow key={e.id} exercise={e} />

@@ -24,3 +24,11 @@ npx tsc --noEmit
 3. Codemagic → Add application → the repo → it picks up `codemagic.yaml`. Reuses the `FreezerReminderASC` API key integration.
 4. Push to `main` → signed build lands in TestFlight. Test, then submit from App Store Connect.
 5. Publish `site/` with GitHub Pages (Settings → Pages → main / `site` folder, or copy into a `docs/` folder) so the privacy and support URLs work.
+
+## Tests
+```bash
+npx tsx tests/datacheck.ts                      # every exercise/routine is valid
+npx expo export --platform web
+python3 tests/serve.py dist &                    # serves on 127.0.0.1:8091
+python3 tests/e2e.py                             # 76 end-to-end checks, light + dark (needs Playwright)
+```
