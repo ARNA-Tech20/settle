@@ -17,9 +17,8 @@ function Contours({ seed, color }: { seed: number; color: string }) {
   return (
     <Svg width="100%" height="100%" viewBox="0 0 220 170" preserveAspectRatio="none" style={{ position: 'absolute' }}>
       {lines.map((d, i) => (
-        <Path key={i} d={d} stroke={color} strokeOpacity={0.22} strokeWidth={1.4} fill="none" />
+        <Path key={i} d={d} stroke={color} strokeOpacity={0.14} strokeWidth={1.2} fill="none" />
       ))}
-      <Circle cx={180 - (seed % 4) * 12} cy={36} r={22} fill={color} fillOpacity={0.14} />
     </Svg>
   );
 }
@@ -37,8 +36,8 @@ export function RoutineCard({ routine, wide }: { routine: Routine; wide?: boolea
         router.push({ pathname: '/routine/[id]', params: { id: routine.id } });
       }}
       style={({ pressed }) => ({
-        width: wide ? undefined : 220,
-        height: 170,
+        width: wide ? undefined : 190,
+        height: wide ? 150 : 140,
         borderRadius: radius.lg,
         backgroundColor: c,
         overflow: 'hidden',
@@ -53,8 +52,8 @@ export function RoutineCard({ routine, wide }: { routine: Routine; wide?: boolea
       <Text style={{ color: p.onAccent, opacity: 0.85, fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' }}>
         {routine.when} · {minutesLabel(routineSeconds(routine))}
       </Text>
-      <Text style={{ color: p.onAccent, fontFamily: serif, fontSize: 24, marginTop: 4 }}>{routine.title}</Text>
-      {wide && <Text style={{ color: p.onAccent, opacity: 0.9, fontSize: 15, marginTop: 4 }}>{routine.blurb}</Text>}
+      <Text style={{ color: p.onAccent, fontFamily: serif, fontSize: wide ? 26 : 21, marginTop: 4 }}>{routine.title}</Text>
+      {wide && <Text numberOfLines={1} style={{ color: p.onAccent, opacity: 0.88, fontSize: 15, marginTop: 4 }}>{routine.blurb}</Text>}
     </Pressable>
   );
 }
@@ -74,29 +73,27 @@ export function ExerciseRow({ exercise, onPress }: { exercise: Exercise; onPress
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 14,
+        paddingVertical: 12,
         paddingHorizontal: 14,
         backgroundColor: p.card,
         borderRadius: radius.md,
-        marginBottom: 10,
+        marginBottom: 8,
         borderWidth: 1,
         borderColor: p.line,
         opacity: pressed ? 0.85 : 1,
       })}
     >
-      <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: dot, opacity: 0.9, alignItems: 'center', justifyContent: 'center', marginRight: 14 }}>
-        <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: p.card, opacity: 0.85 }} />
-      </View>
+      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot, marginRight: 14 }} />
       <View style={{ flex: 1 }}>
         <Text style={{ color: p.ink, fontFamily: serif, fontSize: 18 }}>{exercise.title}</Text>
-        <Text numberOfLines={1} style={{ color: p.soft, fontSize: 14, marginTop: 2 }}>
-          {CATEGORY_LABEL[exercise.category]} · {minutesLabel(exerciseSeconds(exercise))} · {exercise.tagline}
+        <Text numberOfLines={1} style={{ color: p.faint, fontSize: 14, marginTop: 2 }}>
+          {CATEGORY_LABEL[exercise.category]} · {minutesLabel(exerciseSeconds(exercise))}
         </Text>
       </View>
       {locked ? (
         <Text style={{ color: p.clay, fontWeight: '800', fontSize: 11, letterSpacing: 1, marginLeft: 8 }}>PRO</Text>
       ) : (
-        <Text style={{ color: p.faint, fontSize: 22, marginLeft: 8 }}>›</Text>
+        <Text style={{ color: p.line, fontSize: 22, marginLeft: 8 }}>›</Text>
       )}
     </Pressable>
   );

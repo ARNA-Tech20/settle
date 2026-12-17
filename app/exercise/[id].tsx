@@ -5,7 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 import { AREA_LABEL, CATEGORY_LABEL, POSITION_LABEL, byId, exerciseSeconds, minutesLabel } from '../../src/exercises';
 import { useStore } from '../../src/store';
 import { radius, usePalette } from '../../src/theme';
-import { Body, Button, Card, Label, Meta, Title, tap, useLocked } from '../../src/ui';
+import { Body, Button, Card, Label, Title, tap, useLocked } from '../../src/ui';
 
 export default function ExerciseDetail() {
   const p = usePalette();
@@ -39,18 +39,16 @@ export default function ExerciseDetail() {
           ),
         }}
       />
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 30 }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: 30 }}>
         <Label>{CATEGORY_LABEL[e.category]}</Label>
         <Title size={34} style={{ marginTop: 6 }}>
           {e.title}
         </Title>
         <Body style={{ marginTop: 6, fontSize: 18 }}>{e.tagline}</Body>
 
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 16 }}>
-          <Meta>{minutesLabel(exerciseSeconds(e))}</Meta>
-          <Meta color={p.sage}>{POSITION_LABEL[e.position]}</Meta>
-          <Meta color={p.dusk}>{e.areas.map((a) => AREA_LABEL[a]).join(', ')}</Meta>
-        </View>
+        <Text style={{ color: p.faint, fontSize: 15, marginTop: 12 }}>
+          {minutesLabel(exerciseSeconds(e))} · {POSITION_LABEL[e.position]} · {e.areas.map((a) => AREA_LABEL[a]).join(', ')}
+        </Text>
 
         <Card style={{ marginTop: 22 }}>
           <Label style={{ marginBottom: 6 }}>Why it helps</Label>
@@ -71,7 +69,7 @@ export default function ExerciseDetail() {
           </View>
         ))}
       </ScrollView>
-      <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
+      <View style={{ paddingHorizontal: 24, paddingTop: 8 }}>
         <Button
           title={isLocked ? 'Unlock with Settle Pro' : 'Begin'}
           onPress={() => (isLocked ? router.push('/pro') : router.push({ pathname: '/session', params: { ids: e.id, title: e.title } }))}

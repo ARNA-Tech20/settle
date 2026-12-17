@@ -67,18 +67,17 @@ export default function CheckIn() {
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: p.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 20 }}>
-        <Title size={28}>Where do you feel tight, tense or heavy?</Title>
-        <Body style={{ marginTop: 6, marginBottom: 18 }}>Tap as many places as you like.</Body>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: 20 }}>
+        <Title size={28} style={{ marginBottom: 18 }}>Where do you feel tense?</Title>
         <BodyMap selected={areas} onToggle={toggle} />
         <Body style={{ marginTop: 14, textAlign: 'center', color: p.ink, minHeight: 24 }}>
-          {areas.length ? areas.map((a) => AREA_LABEL[a]).join(' · ') : 'Nothing in particular? That’s fine too.'}
+          {areas.length ? areas.map((a) => AREA_LABEL[a]).join(' · ') : 'Tap one or more places'}
         </Body>
 
-        <Label style={{ marginTop: 26, marginBottom: 14 }}>Overall tension</Label>
+        <Label style={{ marginTop: 30, marginBottom: 14 }}>How tense overall?</Label>
         <TensionScale value={tension} onChange={setTension} />
       </ScrollView>
-      <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
+      <View style={{ paddingHorizontal: 24, paddingTop: 8 }}>
         <Button title="Show my practice" onPress={() => setShowResults(true)} />
       </View>
     </SafeAreaView>

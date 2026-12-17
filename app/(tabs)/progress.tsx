@@ -1,6 +1,5 @@
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AREA_LABEL } from '../../src/exercises';
 import { averageShift, lastSevenDays, streak, totalMinutes, useStore } from '../../src/store';
 import { radius, serif, usePalette } from '../../src/theme';
 import { Body, Card, Label, Title } from '../../src/ui';
@@ -21,15 +20,11 @@ export default function Journal() {
   const week = lastSevenDays(sessions);
   const maxMin = Math.max(5, ...week.map((d) => d.minutes));
   const shift = averageShift(sessions);
-  const areaCounts = new Map<string, number>();
-  sessions.forEach((s) => s.areas?.forEach((a) => areaCounts.set(a, (areaCounts.get(a) ?? 0) + 1)));
-  const topAreas = [...areaCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: p.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: 40 }}>
         <Title size={34}>Journal</Title>
-        <Body style={{ marginTop: 4 }}>What your practice looks like over time.</Body>
 
         <View style={{ flexDirection: 'row', marginTop: 18, marginHorizontal: -4 }}>
           <Stat value={String(streak(sessions))} label="day streak" />
@@ -42,12 +37,11 @@ export default function Journal() {
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 120, justifyContent: 'space-between' }}>
             {week.map((d, i) => (
               <View key={i} style={{ alignItems: 'center', flex: 1 }}>
-                <Text style={{ color: p.faint, fontSize: 11, marginBottom: 4 }}>{d.minutes > 0 ? d.minutes : ''}</Text>
                 <View
                   style={{
-                    width: 22,
+                    width: 14,
                     height: Math.max(6, (d.minutes / maxMin) * 90),
-                    borderRadius: 11,
+                    borderRadius: 7,
                     backgroundColor: d.minutes > 0 ? (d.today ? p.clay : p.sage) : p.line,
                   }}
                 />
@@ -73,27 +67,13 @@ export default function Journal() {
                 <Text style={{ fontFamily: serif, fontSize: 40, color: p.sage }}>{shift.after.toFixed(1)}</Text>
               </View>
               <Body style={{ marginTop: 6 }}>
-                Your average tension before and after, across {shift.count} rated session{shift.count === 1 ? '' : 's'}.
+                Average tension before and after · {shift.count} session{shift.count === 1 ? '' : 's'}
               </Body>
             </>
           ) : (
             <Body>Rate how tense you feel before and after a session, and your average change shows up here.</Body>
           )}
         </Card>
-
-        {topAreas.length > 0 && (
-          <>
-            <Label style={{ marginTop: 28, marginBottom: 12 }}>Where you hold tension</Label>
-            <Card>
-              {topAreas.map(([a, n]) => (
-                <View key={a} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 }}>
-                  <Text style={{ color: p.ink, fontSize: 16 }}>{AREA_LABEL[a as keyof typeof AREA_LABEL]}</Text>
-                  <Text style={{ color: p.soft, fontSize: 16 }}>{n}×</Text>
-                </View>
-              ))}
-            </Card>
-          </>
-        )}
 
         <Label style={{ marginTop: 28, marginBottom: 12 }}>Recent</Label>
         {sessions.length === 0 && <Body>Your finished sessions will appear here.</Body>}

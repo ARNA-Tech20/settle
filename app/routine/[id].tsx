@@ -11,14 +11,14 @@ export default function RoutineDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const locked = useLocked();
   const r = routineById(id);
-  if (!r) return <Body style={{ padding: 20 }}>Not found.</Body>;
+  if (!r) return <Body style={{ paddingHorizontal: 24 }}>Not found.</Body>;
   const items = r.exerciseIds.map(byId).filter((e) => !!e);
   const open = items.filter((e) => !locked(e!));
   const someLocked = open.length < items.length;
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: p.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 30 }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 30 }}>
         <RoutineCard routine={r} wide />
         <Label style={{ marginTop: 26, marginBottom: 12 }}>
           {items.length} practices · {minutesLabel(routineSeconds(r))}
@@ -28,7 +28,7 @@ export default function RoutineDetail() {
         ))}
         {someLocked && <Body style={{ marginTop: 8, fontSize: 14 }}>Practices marked Pro are skipped unless you have Settle Pro.</Body>}
       </ScrollView>
-      <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
+      <View style={{ paddingHorizontal: 24, paddingTop: 8 }}>
         <Button
           title={open.length ? `Begin · ${open.length} practice${open.length > 1 ? 's' : ''}` : 'Unlock with Settle Pro'}
           onPress={() =>
