@@ -15,7 +15,7 @@
 | Copyright | 2026 Ricky Azwan | |
 | Support URL | https://arna-tech20.github.io/settle/support.html | |
 | Privacy Policy URL | https://arna-tech20.github.io/settle/privacy.html | |
-| App Privacy | Data Not Collected | |
+| App Privacy | Purchases → Purchase History (RevenueCat): App Functionality, not linked to identity, not used for tracking | |
 
 ## Keywords (100 characters)
 
@@ -55,7 +55,7 @@ A DAILY NUDGE
 Choose a time and Settle will remind you to take a few minutes for yourself.
 
 PRIVATE BY DESIGN
-No account. No ads. No tracking. Everything stays on your iPhone.
+No account. No ads. No tracking. Your check-ins and journal stay on your iPhone.
 
 Settle is for everyday relaxation and wellbeing. It is not a medical device and does not diagnose or treat any condition. Move gently, stay in a comfortable range and stop if anything hurts. If you are pregnant, injured or have a health condition, check with your doctor first.
 ```
@@ -74,7 +74,7 @@ To try it: tap "Get started", then "Where do you feel tension?" on the Today tab
 Settle offers general relaxation exercises only. It makes no medical claims and is not a regulated medical device.
 ```
 
-## Screenshots (6.9" — 1320 x 2868)
+## Screenshots (6.9" — 1290 x 2796, files in store/screenshots/)
 
 1. Today — "Gentle somatic exercises for everyday tension"
 2. Body check-in — "Tap where you feel it"
