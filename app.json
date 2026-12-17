@@ -13,20 +13,35 @@
         "ITSAppUsesNonExemptEncryption": false
       }
     },
-    "web": { "favicon": "./assets/favicon.png" },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
     "plugins": [
       "expo-router",
-      "expo-splash-screen",
-      ["expo-notifications", { "color": "#C46A47" }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F3ECE2",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#1A1613"
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#C46A47"
+        }
+      ]
     ],
     "scheme": "settle",
     "owner": "rickyazwan",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F3ECE2",
-      "dark": { "image": "./assets/splash-icon.png", "backgroundColor": "#1A1613" }
-    },
-    "experiments": { "typedRoutes": false }
+    "experiments": {
+      "typedRoutes": false
+    }
   }
 }
