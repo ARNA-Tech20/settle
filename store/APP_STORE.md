@@ -57,7 +57,13 @@ Choose a time and Settle will remind you to take a few minutes for yourself.
 PRIVATE BY DESIGN
 No account. No ads. No tracking. Your check-ins and journal stay on your iPhone.
 
+SETTLE PRO
+Settle Pro is an optional auto-renewable subscription: $7.99 per month or $39.99 per year, with a 7-day free trial for new subscribers. Payment is charged to your Apple Account. It renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel any time in your App Store account settings.
+
 Settle is for everyday relaxation and wellbeing. It is not a medical device and does not diagnose or treat any condition. Move gently, stay in a comfortable range and stop if anything hurts. If you are pregnant, injured or have a health condition, check with your doctor first.
+
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://arna-tech20.github.io/settle/privacy.html
 ```
 
 ## What's New (1.0.0)
@@ -111,3 +117,6 @@ Set the yearly plan to **level 1** and monthly to **level 2** in the group (so m
 **Pro (15):** everything else.
 
 To ship without Pro: set `IOS_KEY = ''` in `src/purchases.ts` — every practice unlocks and no Pro screens appear.
+
+
+17 Dec 2026, 17:51: rejected automatically because the description had no Terms of Use (EULA) link. Link and subscription terms added; resubmitted at 19:00 MYT, status Waiting for Review.
