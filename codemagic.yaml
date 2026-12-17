@@ -49,7 +49,7 @@ workflows:
         excludes:
           - '**/*.md'
           - 'store/**'
-          - 'site/**'
+          - 'docs/**'
 
     scripts:
       - name: Install npm packages

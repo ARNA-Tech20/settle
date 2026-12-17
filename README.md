@@ -23,7 +23,7 @@ npx tsc --noEmit
 2. App Store Connect → New App → bundle ID `com.rickyazwan.settle`, SKU `SETTLE001`. Put its Apple ID number in `codemagic.yaml` → `APP_STORE_APPLE_ID`.
 3. Codemagic → Add application → the repo → it picks up `codemagic.yaml`. Reuses the `FreezerReminderASC` API key integration.
 4. Push to `main` → signed build lands in TestFlight. Test, then submit from App Store Connect.
-5. Publish `site/` with GitHub Pages (Settings → Pages → main / `site` folder, or copy into a `docs/` folder) so the privacy and support URLs work.
+5. GitHub Pages publishes `docs/` (Settings → Pages → main / `docs`) so the privacy and support URLs work.
 
 ## Tests
 ```bash
