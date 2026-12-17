@@ -8,20 +8,23 @@ GLOW="""()=>{const g=[...document.querySelectorAll('radialGradient')].find(r=>r.
 DRIFT="""()=>{const d=[...document.querySelectorAll('div')].filter(e=>e.style.transform&&e.style.transform.includes('translateX')&&e.querySelector('svg path'));return d.slice(0,2).map(e=>e.style.transform)}"""
 BARS="""()=>[...document.querySelectorAll('div')].filter(e=>e.style.width==='14px'&&e.style.transform.includes('scaleY')).map(e=>e.style.transform.match(/scaleY\\(([\\d.]+)\\)/)[1]).map(Number)"""
 state={"sessions":[{"id":"a","at":"2026-12-16T09:00:00","title":"Desk release","exerciseIds":["double-sigh"],"seconds":360,"before":6,"after":3},{"id":"b","at":"2026-12-15T09:00:00","title":"Stress reset","exerciseIds":["double-sigh"],"seconds":300,"before":8,"after":5}],"settings":{"onboarded":True,"reminderOn":False,"reminderHour":20,"reminderMinute":30,"haptics":True,"rateBefore":False,"favourites":[]}}
+SAMPLER="""window.__minOp={};const __t0=performance.now();(function f(){for(const t of (window.__watch||[])){const el=[...document.querySelectorAll('div')].find(e=>e.childElementCount===0&&e.textContent.trim()===t);if(el){let o=1,n=el;while(n){o*=parseFloat(getComputedStyle(n).opacity);n=n.parentElement}window.__minOp[t]=Math.min(window.__minOp[t]??1,o)}}if(performance.now()-__t0<1500)requestAnimationFrame(f)})();"""
 async def run(b, reduce):
     tag='reduce' if reduce else 'motion'
     ctx=await b.new_context(viewport={"width":390,"height":844},reduced_motion='reduce' if reduce else 'no-preference')
     pg=await ctx.new_page(); pg.on('pageerror',lambda e: errs.append(f'{tag}: {e}'))
     # Welcome stagger
-    await pg.goto(U+'/welcome'); await pg.get_by_text('Notice the change').wait_for(state='attached'); await pg.wait_for_timeout(30)
-    early=await pg.evaluate(EFF,'Notice the change'); await pg.wait_for_timeout(1900); late=await pg.evaluate(EFF,'Notice the change')
+    await pg.add_init_script("window.__watch=['Notice the change'];"+SAMPLER)
+    await pg.goto(U+'/welcome'); await pg.wait_for_timeout(2100)
+    early=round(await pg.evaluate("()=>window.__minOp['Notice the change']??1"),2); late=await pg.evaluate(EFF,'Notice the change')
     if reduce: ok(f'[{tag}] welcome: steps shown at once', early==1 and late==1, f'{early}->{late}')
     else: ok(f'[{tag}] welcome: step 3 fades in later', early<0.3 and late==1, f'{early}->{late}')
     await ctx.add_init_script(f"localStorage.setItem('settle.v1', {json.dumps(json.dumps(state))})")
     pg=await ctx.new_page(); pg.on('pageerror',lambda e: errs.append(f'{tag}: {e}'))
     # Today fade + card drift
-    await pg.goto(U+'/'); await pg.get_by_text('More routines').wait_for(state='attached'); await pg.wait_for_timeout(30)
-    e1=await pg.evaluate(EFF,'More routines'); await pg.wait_for_timeout(1300); e2=await pg.evaluate(EFF,'More routines')
+    await pg.add_init_script("window.__watch=['More routines'];"+SAMPLER)
+    await pg.goto(U+'/'); await pg.wait_for_timeout(1600)
+    e1=round(await pg.evaluate("()=>window.__minOp['More routines']??1"),2); e2=await pg.evaluate(EFF,'More routines')
     ok(f'[{tag}] today: sections fade in' if not reduce else f'[{tag}] today: no fade', (e1<0.5 and e2==1) if not reduce else (e1==1), f'{e1}->{e2}')
     d1=await pg.evaluate(DRIFT); await pg.wait_for_timeout(2500); d2=await pg.evaluate(DRIFT)
     ok(f'[{tag}] routine card waves drift' if not reduce else f'[{tag}] routine card waves still', (d1!=d2 and len(d1)>0) if not reduce else d1==d2, f'{d1[:1]} -> {d2[:1]}')

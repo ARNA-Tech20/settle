@@ -9,7 +9,7 @@ Expo SDK 58 · Expo Router · offline · bundle `com.rickyazwan.settle`
 - **Library** – 21 practices, filter by type and body area, save favourites
 - **Journal** – streak, sessions, minutes, 7-day chart, average tension before → after, where you hold tension
 - **Settings** – daily reminder, haptics, safety note, privacy, clear history
-- **Settle Pro** – ready but switched off until `IOS_KEY` in `src/purchases.ts` is set (see `store/APP_STORE.md`)
+- **Settle Pro** – $7.99/month or $39.99/year with a 7-day free trial via RevenueCat. 6 practices free, 15 Pro. App Store Connect steps in `store/APP_STORE.md`
 
 ## Run
 ```bash
@@ -32,4 +32,5 @@ npx expo export --platform web
 python3 tests/serve.py dist &                    # serves on 127.0.0.1:8091
 python3 tests/e2e.py                             # 76 end-to-end checks, light + dark (needs Playwright)
 python3 tests/anim.py                            # 20 animation checks, normal + Reduce Motion
+python3 tests/paywall.py                         # 19 Pro/paywall checks (web preview of locks and sample prices)
 ```

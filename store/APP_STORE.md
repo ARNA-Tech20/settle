@@ -8,7 +8,7 @@
 | SKU | SETTLE001 | |
 | Primary category | Health & Fitness | |
 | Secondary category | Lifestyle | |
-| Price | Free (Settle Pro subscription optional, added later) | |
+| Price | Free with in-app purchase (Settle Pro: $7.99/month or $39.99/year, 7-day free trial) | |
 | Age rating | 4+ | |
 | Copyright | 2026 Ricky Azwan | |
 | Support URL | https://arna-tech20.github.io/settle/support.html | |
@@ -81,8 +81,28 @@ Settle offers general relaxation exercises only. It makes no medical claims and 
 5. Journal — "See your tension go down"
 6. Routine — "Routines for morning, desk and bedtime"
 
-## Settle Pro (later, optional)
+## Settle Pro — App Store Connect setup (do this once)
 
-While `IOS_KEY` in `src/purchases.ts` is empty, every practice is free and no Pro screen appears.
-To turn Pro on: create products `settle_pro_monthly` and `settle_pro_yearly` in App Store Connect (one subscription group "Settle Pro"), connect them in RevenueCat to entitlement `settle_pro` and offering `settle` (monthly + annual packages), then paste the RevenueCat iOS public key into `IOS_KEY`.
-Free: 10 practices. Pro: 11 more (arch and flatten, pelvic clock, knee sway, seated wave, side reach, shake it out, eye palming, hand on heart, gentle rocking, constructive rest, body scan).
+RevenueCat is already set up (app "Settle (iOS)" app006af6a370, entitlement `settle_pro`, offering `settle`, In-App Purchase key copied from Freezer Reminder). App Store Connect still needs the products:
+
+1. **Monetization → Subscriptions → Create subscription group:** `Settle Pro` (display name "Settle Pro").
+2. **Create two subscriptions in that group** (Product IDs must match exactly):
+
+| Reference name | Product ID | Duration | Price (US base) | Introductory offer |
+|---|---|---|---|---|
+| Settle Pro Yearly | `settle_pro_yearly` | 1 year | $39.99 | Free trial · 1 week · all new subscribers |
+| Settle Pro Monthly | `settle_pro_monthly` | 1 month | $7.99 | Free trial · 1 week · all new subscribers |
+
+Set the yearly plan to **level 1** and monthly to **level 2** in the group (so moving monthly → yearly counts as an upgrade).
+
+3. **Localization (English US)** for each:
+   - Yearly — Display name: `Settle Pro Yearly` · Description: `All 21 practices and every routine, billed yearly.`
+   - Monthly — Display name: `Settle Pro Monthly` · Description: `All 21 practices and every routine, billed monthly.`
+4. **Review information:** screenshot of the Pro screen (take it on TestFlight, or use `store/iap-review-pro.png`) and the note: `Tap any practice marked PRO, or Settings → See Settle Pro.`
+5. Subscription group localization: `Settle Pro`.
+6. When you submit version 1.0.0, tick both subscriptions under **In-App Purchases and Subscriptions** on the version page so they are reviewed together.
+
+**Free (6):** Double-inhale sigh, Shoulder melt, Neck ease, Grounded feet, Wake-up tapping, 4–6 breathing.
+**Pro (15):** everything else.
+
+To ship without Pro: set `IOS_KEY = ''` in `src/purchases.ts` — every practice unlocks and no Pro screens appear.

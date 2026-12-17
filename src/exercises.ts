@@ -86,7 +86,7 @@ export const EXERCISES: Exercise[] = [
     category: 'calm',
     areas: ['chest'],
     position: 'sitting',
-    pro: false,
+    pro: true,
     why: 'A deep, low "voo" sound on the out-breath lengthens the exhale and lets you feel vibration through the chest and belly, which many people find settling.',
     care: 'Keep the sound soft. If you feel light-headed, return to normal breathing.',
     steps: [
@@ -106,7 +106,7 @@ export const EXERCISES: Exercise[] = [
     category: 'calm',
     areas: ['chest', 'shoulders'],
     position: 'any',
-    pro: false,
+    pro: true,
     why: 'Crossing your arms and tapping left, right, left, right gives your attention something steady and kind to follow.',
     steps: [
       s('Cross your arms over your chest, fingertips resting below your collarbones.', 8, 'rest'),
@@ -123,7 +123,7 @@ export const EXERCISES: Exercise[] = [
     category: 'ground',
     areas: ['neck', 'whole'],
     position: 'sitting',
-    pro: false,
+    pro: true,
     why: 'Slowly turning your head and letting your eyes land on things around you reminds your body where it is, right now.',
     steps: [
       s('Sit comfortably. Let your eyes soften.', 6, 'rest'),
@@ -205,7 +205,7 @@ export const EXERCISES: Exercise[] = [
     category: 'release',
     areas: ['face'],
     position: 'any',
-    pro: false,
+    pro: true,
     why: 'Many of us hold tension in the jaw without noticing. Releasing it often softens the face, neck and shoulders too.',
     steps: [
       s('Let your teeth part slightly. Rest your tongue on the floor of your mouth.', 8, 'rest'),

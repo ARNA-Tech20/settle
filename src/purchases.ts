@@ -2,18 +2,19 @@ import { Linking, Platform } from 'react-native';
 import Purchases, { LOG_LEVEL, type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 
 // RevenueCat for Settle Pro (monthly / yearly subscriptions).
-// Paste the iOS public SDK key ("appl_...") here once the RevenueCat app exists.
-// While it is empty, Settle runs fully unlocked and shows no Pro screens at all,
-// so a build can go to TestFlight before subscriptions are set up.
-const IOS_KEY = '';
+// Public SDK key (safe to ship). Clear it to "" to run fully unlocked with no Pro screens.
+const IOS_KEY = 'appl_XCkafSGzSIknFfqzHLWiFZTCRtp'; // RevenueCat app "Settle (iOS)" (app006af6a370)
 export const ENTITLEMENT = 'settle_pro';
 const OFFERING = 'settle';
 
-export const purchasesEnabled = Platform.OS === 'ios' && IOS_KEY.length > 0;
+// Web preview only: localStorage "settle.previewPro" = "1" shows the locks and paywall for testing.
+const webPreview =
+  Platform.OS === 'web' && typeof localStorage !== 'undefined' && (() => { try { return localStorage.getItem('settle.previewPro') === '1'; } catch { return false; } })();
+export const purchasesEnabled = (Platform.OS === 'ios' && IOS_KEY.length > 0) || webPreview;
 let configured = false;
 
 export function initPurchases(onChange: (isPro: boolean) => void) {
-  if (!purchasesEnabled || configured) return;
+  if (Platform.OS !== 'ios' || !IOS_KEY || configured) return;
   try {
     if (__DEV__) Purchases.setLogLevel(LOG_LEVEL.WARN);
     Purchases.configure({ apiKey: IOS_KEY });
@@ -29,7 +30,26 @@ const hasPro = (info: CustomerInfo) => !!info.entitlements.active[ENTITLEMENT];
 
 export type ProPlans = { monthly: PurchasesPackage | null; annual: PurchasesPackage | null };
 
+/** Web preview only: sample USD plans with a 7-day trial, so the paywall can be seen and tested. */
+function previewPlans(): ProPlans {
+  const mk = (id: string, price: number, unit: string) =>
+    ({
+      identifier: id,
+      packageType: id,
+      product: {
+        identifier: `settle_pro_${unit}`,
+        price,
+        priceString: `$${price.toFixed(2)}`,
+        currencyCode: 'USD',
+        pricePerMonthString: `$${(unit === 'yearly' ? price / 12 : price).toFixed(2)}`,
+        introPrice: { price: 0, priceString: '$0.00', cycles: 1, period: 'P1W', periodUnit: 'DAY', periodNumberOfUnits: 7 },
+      },
+    }) as unknown as PurchasesPackage;
+  return { monthly: mk('$rc_monthly', 7.99, 'monthly'), annual: mk('$rc_annual', 39.99, 'yearly') };
+}
+
 export async function getProPlans(): Promise<ProPlans> {
+  if (webPreview && (() => { try { return localStorage.getItem('settle.previewPlans') === '1'; } catch { return false; } })()) return previewPlans();
   if (!configured) return { monthly: null, annual: null };
   const offerings = await Purchases.getOfferings();
   const offering = offerings.all[OFFERING] ?? offerings.current;
@@ -56,4 +76,15 @@ export async function openManageSubscriptions() {
     if (configured) return await Purchases.showManageSubscriptions();
   } catch {}
   Linking.openURL('https://apps.apple.com/account/subscriptions');
+}
+
+/** "7-day" if this package starts with a free trial the person is eligible for, else null. */
+export function freeTrialLabel(pkg: PurchasesPackage | null): string | null {
+  const intro = pkg?.product.introPrice;
+  if (!intro || intro.price !== 0) return null;
+  const n = intro.periodNumberOfUnits;
+  const unit = String(intro.periodUnit).toLowerCase();
+  if (unit.startsWith('week')) return `${n * 7}-day`;
+  if (unit.startsWith('month')) return `${n}-month`;
+  return `${n}-day`;
 }

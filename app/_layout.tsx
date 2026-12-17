@@ -1,4 +1,4 @@
-import { Stack, router } from 'expo-router';
+import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
@@ -10,15 +10,17 @@ import { serif, usePalette } from '../src/theme';
 function Root() {
   const p = usePalette();
   const { ready, settings, setPro } = useStore();
+  const segments = useSegments();
+  const onWelcome = segments[0] === 'welcome';
 
   useEffect(() => initPurchases(setPro), [setPro]);
 
   useEffect(() => {
-    if (ready && !settings.onboarded) {
+    if (ready && !settings.onboarded && !onWelcome) {
       const t = setTimeout(() => router.push('/welcome'), 50);
       return () => clearTimeout(t);
     }
-  }, [ready, settings.onboarded]);
+  }, [ready, settings.onboarded, onWelcome]);
 
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
