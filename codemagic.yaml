@@ -1,0 +1,102 @@
+# Codemagic CI/CD — Settle (Expo / React Native, iOS)
+# Builds a signed .ipa on a Codemagic cloud Mac and uploads it to TestFlight.
+# No EAS and no Mac of your own needed.
+#
+# One-time setup (see store/CODEMAGIC.md):
+#   1. Codemagic → Teams → Integrations → Developer Portal → add an
+#      App Store Connect API key and reuse the same key as Freezer Reminder (FreezerReminderASC)
+#   2. Codemagic → app → Code signing identities → let Codemagic create /
+#      fetch an "Apple Distribution" certificate + App Store profile for
+#      com.rickyazwan.settle
+#   3. Create the app record in App Store Connect (bundle ID above) and put
+#      its Apple ID number in APP_STORE_APPLE_ID below.
+
+workflows:
+  ios-testflight:
+    name: iOS → TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    integrations:
+      app_store_connect: FreezerReminderASC
+
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.rickyazwan.settle
+      vars:
+        BUNDLE_ID: com.rickyazwan.settle
+        XCODE_WORKSPACE: ios/Settle.xcworkspace
+        XCODE_SCHEME: Settle
+        # Numeric Apple ID of the app (App Store Connect → App Information)
+        APP_STORE_APPLE_ID: "0000000000"   # TODO: replace after creating the app record
+      node: 22
+      xcode: latest
+      cocoapods: default
+
+    triggering:
+      events:
+        - push           # build on every push to main (e.g. `git push` from Git Bash)
+        - tag            # or when you push a tag like v1.0.1
+      branch_patterns:
+        - pattern: main
+          include: true
+      tag_patterns:
+        - pattern: "v*"
+      cancel_previous_builds: true
+    when:
+      changeset:
+        excludes:
+          - '**/*.md'
+          - 'store/**'
+          - 'site/**'
+
+    scripts:
+      - name: Install npm packages
+        script: npm ci
+
+      - name: Generate native iOS project (expo prebuild)
+        script: npx expo prebuild --platform ios --clean --no-install
+
+      - name: Install CocoaPods
+        script: cd ios && pod install --repo-update
+
+      - name: Apply signing profiles
+        script: xcode-project use-profiles --project "ios/*.xcodeproj"
+
+      - name: Set build number (latest TestFlight + 1)
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          NEXT=$((LATEST + 1))
+          echo "Build number: $NEXT"
+          cd ios && agvtool new-version -all "$NEXT"
+
+      - name: Build signed .ipa
+        script: |
+          set -o pipefail
+          if ! xcode-project build-ipa \
+            --workspace "$XCODE_WORKSPACE" \
+            --scheme "$XCODE_SCHEME"; then
+            echo "===== xcodebuild errors ====="
+            grep -hn -E "error:|error \(|Signing for|requires a provisioning|No profiles|Command .* failed" /tmp/xcodebuild_logs/*.log | head -60
+            echo "===== log tail ====="
+            tail -80 /tmp/xcodebuild_logs/*.log
+            exit 1
+          fi
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      email:
+        recipients:
+          - ricky4cb@gmail.com
+        notify:
+          success: true
+          failure: true
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        # Set to true later to send straight for App Store review:
+        submit_to_app_store: false
