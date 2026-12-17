@@ -87,7 +87,7 @@ Settle offers general relaxation exercises only. It makes no medical claims and 
 
 RevenueCat is set up (app "Settle (iOS)" app006af6a370, entitlement `settle_pro`, offering `settle`, In-App Purchase key copied from Freezer Reminder).
 
-**Status 17 Dec 2026 (afternoon):** everything is filled in App Store Connect EXCEPT the contact phone number on the version page. Review screenshots are on both subscriptions. Build 1 is attached to 1.0.0 and in TestFlight (internal group "Ricky"). Release is set to MANUAL. Availability: 174 countries (China mainland left out until its compliance documents are done). Nothing has been submitted for review.
+**Status 17 Dec 2026, 12:50 MYT:** version 1.0.0 (build 1), the Settle Pro subscription group and both subscriptions were SUBMITTED for App Review. Release is MANUAL, so approval does not publish the app. Screenshots: 6.3in (1206x2622) on the version page, 6.9in also in Asset Library. Medical device declared: No. China mainland not included.
 
 
 1. **Monetization → Subscriptions → Create subscription group:** `Settle Pro` (display name "Settle Pro").
