@@ -2,9 +2,11 @@
 
 | Field | Value | Limit |
 |---|---|---|
-| Name | Settle: Somatic Exercises | 25 / 30 |
+| Name | Settle Body: Somatic Exercises | 30 / 30 |
 | Subtitle | Release Tension & Stress | 24 / 30 |
 | Bundle ID | com.rickyazwan.settle | |
+| Apple ID | 6848449599 | |
+| Subscription group | Settle Pro (22716911) — yearly 6848449849 (level 1), monthly 6848451793 (level 2) | |
 | SKU | SETTLE001 | |
 | Primary category | Health & Fitness | |
 | Secondary category | Lifestyle | |
@@ -18,10 +20,10 @@
 ## Keywords (100 characters)
 
 ```
-somatic,workout,nervous,system,vagus,body,relax,anxiety,calm,breathwork,mindful,stretch,shaking,yoga
+somatic,workout,nervous,system,vagus,relax,anxiety,calm,breathwork,mindful,stretch,shaking,yoga,tension
 ```
 
-Words already in the name and subtitle (settle, somatic exercises, release, tension, stress) are not repeated, except "somatic" as a stand-alone term.
+"Settle: Somatic Exercises" was already taken on the App Store, so the name is "Settle Body: Somatic Exercises". Words already in the name and subtitle (settle, body, somatic exercises, release, tension, stress) are not repeated, except "somatic" as a stand-alone term.
 
 ## Promotional text (170)
 
@@ -83,7 +85,10 @@ Settle offers general relaxation exercises only. It makes no medical claims and 
 
 ## Settle Pro — App Store Connect setup (do this once)
 
-RevenueCat is already set up (app "Settle (iOS)" app006af6a370, entitlement `settle_pro`, offering `settle`, In-App Purchase key copied from Freezer Reminder). App Store Connect still needs the products:
+RevenueCat is set up (app "Settle (iOS)" app006af6a370, entitlement `settle_pro`, offering `settle`, In-App Purchase key copied from Freezer Reminder).
+
+**Status 17 Dec 2026:** steps 1–3, 5 and the free trials below are DONE in App Store Connect. Still to do: upload a review screenshot for each subscription (step 4) and tick both subscriptions when submitting 1.0.0 (step 6).
+
 
 1. **Monetization → Subscriptions → Create subscription group:** `Settle Pro` (display name "Settle Pro").
 2. **Create two subscriptions in that group** (Product IDs must match exactly):
