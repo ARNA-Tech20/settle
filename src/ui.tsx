@@ -147,6 +147,7 @@ export function TensionScale({ value, onChange }: { value: number | undefined; o
         {Array.from({ length: 11 }, (_, i) => {
           const on = value != null && i <= value;
           const sel = value === i;
+          const mix = i / 10;
           return (
             <Pressable
               key={i}
@@ -165,7 +166,7 @@ export function TensionScale({ value, onChange }: { value: number | undefined; o
                 justifyContent: 'center',
                 alignItems: 'center',
                 alignSelf: 'flex-end',
-                backgroundColor: on ? p.clay : p.paper,
+                backgroundColor: on ? (mix < 0.4 ? p.sage : mix < 0.7 ? p.sun : p.clay) : p.paper,
                 borderWidth: 1,
                 borderColor: on ? 'transparent' : p.line,
               }}
