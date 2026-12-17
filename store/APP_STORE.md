@@ -20,7 +20,7 @@
 ## Keywords (100 characters)
 
 ```
-somatic,workout,nervous,system,vagus,relax,anxiety,calm,breathwork,mindful,stretch,shaking,yoga,tension
+somatic,workout,nervous,system,vagus,relax,anxiety,calm,breathwork,mindful,stretch,shaking,tension
 ```
 
 "Settle: Somatic Exercises" was already taken on the App Store, so the name is "Settle Body: Somatic Exercises". Words already in the name and subtitle (settle, body, somatic exercises, release, tension, stress) are not repeated, except "somatic" as a stand-alone term.
@@ -70,7 +70,7 @@ Welcome to Settle.
 
 ```
 Settle has no login. All features are available without an account.
-To try it: tap "Get started", then "Where do you feel tension?" on the Today tab, tap the shoulders on the body map, then "Show my practice" and "Begin".
+To try it: tap "Get started", then "Where do you feel tense?" on the Today tab, tap the shoulders on the body map, then "Show my practice" and "Begin".
 Settle offers general relaxation exercises only. It makes no medical claims and is not a regulated medical device.
 ```
 
@@ -87,7 +87,7 @@ Settle offers general relaxation exercises only. It makes no medical claims and 
 
 RevenueCat is set up (app "Settle (iOS)" app006af6a370, entitlement `settle_pro`, offering `settle`, In-App Purchase key copied from Freezer Reminder).
 
-**Status 17 Dec 2026:** steps 1–3, 5 and the free trials below are DONE in App Store Connect. Still to do: upload a review screenshot for each subscription (step 4) and tick both subscriptions when submitting 1.0.0 (step 6).
+**Status 17 Dec 2026 (afternoon):** everything is filled in App Store Connect EXCEPT the contact phone number on the version page. Review screenshots are on both subscriptions. Build 1 is attached to 1.0.0 and in TestFlight (internal group "Ricky"). Release is set to MANUAL. Availability: 174 countries (China mainland left out until its compliance documents are done). Nothing has been submitted for review.
 
 
 1. **Monetization → Subscriptions → Create subscription group:** `Settle Pro` (display name "Settle Pro").
